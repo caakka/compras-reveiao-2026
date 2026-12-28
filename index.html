@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compras da viagem</title>
+<style>
+:root{--bg:#eef6f5;--card:#fff;--ink:#12353a;--mute:#557277;--sea:#0b7a75;--sun:#ffc43d;--line:#cfe3e1;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0e2326;--card:#153135;--ink:#e6f3f2;--mute:#9bbbbd;--sea:#4cc5bc;--line:#285055;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif}
+main,header div{max-width:640px;margin:auto;padding:0 12px}
+header{position:sticky;top:0;background:var(--bg);padding:12px 0 8px;border-bottom:3px solid var(--sun);z-index:1}
+h1{margin:0;font-size:1.5rem}
+progress{width:100%;height:10px;accent-color:var(--sea)}
+small{color:var(--mute)}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:12px 0;padding:0 12px}
+summary{font-weight:700;padding:14px 0;cursor:pointer}
+.item{border-top:1px solid var(--line);padding:10px 0}
+.row{display:flex;gap:10px;align-items:center}
+input[type=checkbox]{width:28px;height:28px;flex:none;accent-color:var(--sea)}
+label{flex:1;min-width:0}
+.done label{text-decoration:line-through;opacity:.55}
+input[type=text]{font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-width:0}
+.qtd{width:8.5rem;text-align:right}
+.why{display:block;color:var(--mute);font-size:.8rem}
+.obs{width:100%;margin-top:6px;font-size:16px}
+button{font:inherit;border:1px solid var(--sea);background:transparent;color:var(--sea);border-radius:8px;padding:8px 14px;margin:0 6px 12px 0}
+</style>
+</head>
+<body>
+<header><div><h1>Compras da viagem 🏖️</h1><progress id="bar" value="0"></progress><small id="count" aria-live="polite"></small></div></header>
+<main>
+<p><small>29/12 a 03/01, cerca de 10 porções. Marquem o que pegarem. Dá pra mudar a quantidade e anotar observações. As marcações ficam salvas só neste aparelho, então deixem um celular responsável pela lista.</small></p>
+<div id="list"></div>
+<button id="reset">Zerar lista</button>
+</main>
+<script>
+const D=`#🥩 Carnes
+Carne moída|2,5 kg|Chili e bolonhesa
+Fraldinha|2,2 kg|Churrasco
+Linguiça|1 kg|Churrasco
+Tender|1,8 kg|Ano Novo
+Filé de frango|2 kg|Dia 02
+Salsicha (vina)|1,2 kg|Cachorro-quente
+Salsicha vegetariana|6 un|Cachorro-quente
+#🧀 Frios, laticínios e ovos
+Ovos|3 dúzias|Café e omelete
+Queijo coalho|1 kg|Churrasco
+Sour cream|500 g|Mexicano
+Parmesão|200 g|Macarrão
+Mussarela|800 g|Café e lanche
+Presunto|500 g|Café e lanche
+Manteiga|400 g|Café
+Requeijão|2 potes|Café
+Leite|6 L|Café
+Iogurte|2 L|Café
+#🥑 Hortifruti
+Tomate|3 kg|Pico de gallo e vinagrete
+Cebola|2 kg|Chili, molhos, vinagrete, lentilha
+Alho|4 cabeças|Refogados
+Limão|1 kg|Guacamole, pico, salada, frango
+Coentro|2 maços|Mexicano
+Cheiro-verde|2 maços|Vinagrete e farofa
+Pimentão|3 un|Chili e vinagrete
+Pimenta fresca|poucas|Chili e salsa
+Abacate grande|3 un|Guacamole
+Abobrinha|4 un|Churrasco
+Batata|2,5 kg|Batatas assadas
+Cenoura|1 kg|Vina de cenoura, lentilha, bolonhesa
+Rúcula|3 maços|Salada de Ano Novo
+Manga|3 un|Salada de Ano Novo
+Cogumelos|1 kg|Ano Novo
+Brócolis|3 un|Macarrão
+Banana|2 dúzias|Café
+Mamão|3 un|Café
+Melancia|1 un|Café
+Maçã e uva|2 kg|Praia
+#🛒 Mercearia
+Feijão cozido|1,5 kg|Chili
+Arroz Vapza|1,5 kg|Dia 02
+Feijão Vapza|1,5 kg|Dia 02
+Lentilha|600 g|Ano Novo
+Macarrão|1,2 kg|Dia 03
+Tomate pelado|5 latas|Chili e bolonhesa
+Molho de tomate|8 sachês|Cachorro-quente e molho sem carne
+Milho|3 latas|Salsa de milho
+Nachos|800 g|Mexicano
+Tortillas|24 un|Mexicano
+Pão de alho|3 pacotes|Churrasco
+Farofa sem bacon|1 kg|Dias 30, 31 e 02
+Pão de cachorro-quente|24 un|Dia 01
+Batata palha|800 g|Dia 01
+Ketchup, mostarda, maionese|1 de cada|Cachorro-quente e lanches
+Pão de forma|3 pacotes|Café
+Café|500 g|Café
+Filtro de café|1 caixa|Café
+Granola|500 g|Café
+Suco|6 L|Café
+Salgadinho, biscoito, amendoim|12 pacotes|Praia
+Barrinhas|20 un|Praia
+#🧂 Temperos
+Óleo|1 un|Preparo
+Azeite|1 un|Preparo e salada
+Vinagre|1 un|Vinagrete
+Sal|1 kg|Cozinha
+Sal grosso|1 kg|Churrasco
+Açúcar|1 kg|Café
+Cominho, páprica, chili em pó|1 de cada|Chili
+Pimenta-do-reino e louro|1 de cada|Carnes e lentilha
+#💧 Bebidas
+Água (galão 20 L)|4 un|Casa
+Água (garrafinha)|24 un|Praia
+Refrigerante|12 L|Refeições
+Gelo|6 sacos|Comprar aos poucos
+#🧻 Casa e churrasco
+Papel higiênico|12 rolos|Banheiro
+Papel-toalha|4 rolos|Cozinha
+Guardanapo|2 pacotes|Refeições
+Detergente|1 un|Louça
+Esponja|2 un|Louça
+Desinfetante|1 un|Limpeza
+Sabonete líquido|1 un|Banheiro
+Sacos de lixo grandes|1 pacote|Limpeza
+Papel-alumínio|1 rolo|Tender e sobras
+Filme plástico|1 rolo|Sobras
+Carvão (5 kg)|2 sacos|Churrasco
+Acendedor|1 un|Churrasco`;
+const KEY='compras-viagem-2026';
+let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+S.extra=S.extra||[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const el=(t,p={})=>Object.assign(document.createElement(t),p);
+const list=document.getElementById('list');
+function count(){const all=list.querySelectorAll('[type=checkbox]'),n=list.querySelectorAll(':checked').length;bar.max=all.length;bar.value=n;document.getElementById('count').textContent=n+' de '+all.length+' itens no carrinho'}
+function item(id,name,q,why){
+  const s=S[id]=S[id]||{};
+  const d=el('div',{className:'item'+(s.c?' done':'')}),r=el('div',{className:'row'});
+  const c=el('input',{type:'checkbox',id,checked:!!s.c});
+  const l=el('label',{htmlFor:id,textContent:name});l.append(el('span',{className:'why',textContent:why}));
+  const n=el('input',{type:'text',className:'qtd',value:s.q??q,ariaLabel:'Quantidade de '+name});
+  const o=el('input',{type:'text',className:'obs',value:s.o||'',placeholder:'Observação',ariaLabel:'Observação sobre '+name});
+  c.onchange=()=>{s.c=c.checked;d.classList.toggle('done',s.c);save();count()};
+  n.oninput=()=>{s.q=n.value;save()};o.oninput=()=>{s.o=o.value;save()};
+  r.append(c,l,n);d.append(r,o);return d;
+}
+let sec,i=0;
+for(const line of D.split('\n')){
+  if(line[0]==='#'){sec=el('details',{open:true});sec.append(el('summary',{textContent:line.slice(1)}));list.append(sec)}
+  else sec.append(item('i'+i++,...line.split('|')));
+}
+const ex=el('details',{open:true});ex.append(el('summary',{textContent:'➕ Extras'}));
+const add=el('button',{textContent:'Adicionar item',type:'button'});ex.append(add);list.append(ex);
+S.extra.forEach((n,k)=>ex.insertBefore(item('x'+k,n,'1 un','Adicionado na hora'),add));
+const form=el('form'),inp=el('input',{type:'text',placeholder:'Nome do item',ariaLabel:'Nome do novo item'});
+form.append(inp,' ',el('button',{textContent:'Adicionar item'}));add.replaceWith(form);
+form.onsubmit=e=>{e.preventDefault();const n=inp.value.trim();if(!n)return;S.extra.push(n);ex.insertBefore(item('x'+(S.extra.length-1),n,'1 un','Adicionado na hora'),form);inp.value='';save();count()};
+let armed;
+reset.onclick=()=>{if(!armed){armed=1;reset.textContent='Toque de novo pra apagar tudo';setTimeout(()=>{armed=0;reset.textContent='Zerar lista'},4000);return}try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
+count();
+</script>
+</body>
+</html>
